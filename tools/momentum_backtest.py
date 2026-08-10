@@ -328,7 +328,22 @@ def backtest_ticker(ticker):
 # 主程序
 # ============================================================
 
+
+def _force_utf8_stdio():
+    """把 stdout/stderr 强制切到 UTF-8。
+
+    Windows 控制台默认 GBK/CP950，报告里的中文与 →、★ 等字符会让 print
+    抛 UnicodeEncodeError 直接崩溃。errors='replace' 保证极端字符也不中断流程。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8', errors='replace')
+        except Exception:
+            pass  # 非 TextIOWrapper（如被重定向到管道对象）时忽略
+
+
 if __name__ == "__main__":
+    _force_utf8_stdio()
     print("=" * 70)
     print("  动量发现 + 价值验证 回测系统")
     print("  标的：NVDA / AMD / MU | 时间：2022-2025")

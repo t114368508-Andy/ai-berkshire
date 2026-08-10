@@ -330,6 +330,7 @@ def scan_ticker(ticker, verbose=True):
 # ============================================================
 
 def main():
+    _force_utf8_stdio()
     args = sys.argv[1:]
 
     # 更新模式
@@ -395,6 +396,19 @@ def main():
     print(f"\n  基本面数据文件：{FUND_FILE}")
     print(f"  Watchlist文件：{WATCHLIST_FILE}")
     print(f"  用 --update TICKER 补充/更新基本面\n")
+
+
+def _force_utf8_stdio():
+    """把 stdout/stderr 强制切到 UTF-8。
+
+    Windows 控制台默认 GBK/CP950，报告里的中文与 →、★ 等字符会让 print
+    抛 UnicodeEncodeError 直接崩溃。errors='replace' 保证极端字符也不中断流程。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8', errors='replace')
+        except Exception:
+            pass  # 非 TextIOWrapper（如被重定向到管道对象）时忽略
 
 
 if __name__ == "__main__":

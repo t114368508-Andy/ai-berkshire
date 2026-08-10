@@ -3,7 +3,7 @@
 ## 项目概述
 
 基于 Claude Code 的价值投资研究 Skill 合集。四大师框架：巴菲特、芒格、段永平、李录。
-GitHub: xbtlin/ai-berkshire
+GitHub: t114368508-Andy/ai-berkshire（fork 自 xbtlin/ai-berkshire）
 
 ## 项目结构
 
@@ -75,19 +75,33 @@ reports/{公司名}/
 - 对不确定的事情诚实说"不确定"或"数据不足"，不要用推测填充确定性
 - 所有skill（investment-team、investment-research、earnings-review等）在执行时都必须遵守以上原则
 
-## 报告语言与风格
+## 語言規範（最高優先級，無例外）
 
-- 所有报告使用**中文**
-- 风格：直接、犀利、不说废话
-- 数据必须标注来源，关键数据至少2个来源交叉验证
-- 估计值必须注明"估计"
-- 评分使用★符号（★1-5），不含半星
-- 穿插巴菲特/芒格/段永平/李录的语录点评
+**一律使用繁體中文輸出**，適用於所有情境：
+
+- 投研報告（所有 skill 產出的內容）
+- 一般對話回覆與解釋說明
+- 執行指令前後的過程說明、工具輸出的轉述與摘要
+- commit message 與 PR 描述
+
+注意：本倉庫 fork 自簡體中文的上游專案，`skills/*.md`、工具的 print 輸出、既有 `reports/` 報告多為簡體。
+引用或轉述這些內容時，**必須轉成繁體再呈現**，不可原封不動複製簡體原文，也不要被既有文件的語言帶走。
+
+（既有的簡體報告檔案保持原狀，不需回頭改寫；此規則適用於新產出的內容。）
+
+## 報告風格
+
+- 風格：直接、犀利、不說廢話
+- 數據必須標註來源，關鍵數據至少 2 個來源交叉驗證
+- 估計值必須註明「估計」
+- 評分使用★符號（★1-5），不含半星
+- 穿插巴菲特／蒙格／段永平／李錄的語錄點評
 
 ## GitHub 操作
 
-- 本地克隆路径：`~/ai-berkshire/`
-- 远程仓库：`https://github.com/xbtlin/ai-berkshire.git`
+- 本地克隆路径：`d:\Claude\金融AI\AI Berkshire`
+- 远程仓库：`https://github.com/t114368508-Andy/ai-berkshire.git`
+- 上游仓库（同步原作者更新用）：`https://github.com/xbtlin/ai-berkshire.git`
 - 推送前先 `git pull --rebase origin main`（远程经常有新提交）
 - commit message 用中文，描述清楚改了什么
 - 不要推送中间过程文件（如 data_collection.md），只推最终报告
@@ -96,7 +110,7 @@ reports/{公司名}/
 
 ```bash
 # 推送报告到GitHub
-cd ~/ai-berkshire
+cd "d:/Claude/金融AI/AI Berkshire"
 git add reports/xxx.md
 git commit -m "添加xxx报告"
 git pull --rebase origin main
