@@ -87,7 +87,10 @@ reports/{公司名}/
 注意：本倉庫 fork 自簡體中文的上游專案，`skills/*.md`、工具的 print 輸出、既有 `reports/` 報告多為簡體。
 引用或轉述這些內容時，**必須轉成繁體再呈現**，不可原封不動複製簡體原文，也不要被既有文件的語言帶走。
 
-（既有的簡體報告檔案保持原狀，不需回頭改寫；此規則適用於新產出的內容。）
+**「與既有風格保持一致」不構成破例理由。** 本倉庫既有的 commit 歷史全為簡體，
+但新的 commit message 一律使用繁體，不得以 git log 一致性為由回退為簡體。
+
+（既有的簡體報告與歷史 commit 保持原狀，不需回頭改寫；此規則適用於新產出的內容。）
 
 ## 報告風格
 
@@ -99,12 +102,12 @@ reports/{公司名}/
 
 ## GitHub 操作
 
-- 本地克隆路径：`d:\Claude\金融AI\AI Berkshire`
-- 远程仓库：`https://github.com/t114368508-Andy/ai-berkshire.git`
-- 上游仓库（同步原作者更新用）：`https://github.com/xbtlin/ai-berkshire.git`
-- 推送前先 `git pull --rebase origin main`（远程经常有新提交）
-- commit message 用中文，描述清楚改了什么
-- 不要推送中间过程文件（如 data_collection.md），只推最终报告
+- 本地克隆路徑：`d:\Claude\金融AI\AI Berkshire`
+- 遠端倉庫：`https://github.com/t114368508-Andy/ai-berkshire.git`
+- 上游倉庫（同步原作者更新用）：`https://github.com/xbtlin/ai-berkshire.git`
+- 推送前先 `git pull --rebase origin main`（遠端經常有新提交）
+- **commit message 一律使用繁體中文**，描述清楚改了什麼
+- 不要推送中間過程檔案（如 data_collection.md），只推最終報告
 
 ## 常用命令
 
