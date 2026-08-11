@@ -34,6 +34,13 @@ assets/公司品牌图/
 *_token.txt
 *.token
 
+# ===== Gmail OAuth 憑證：絕不入庫 =====
+# credentials.json 為 Google Cloud 下載的 OAuth 用戶端憑證
+# token.json 為授權後產生的存取權杖，等同帳號存取權
+.gmail/
+credentials.json
+token.json
+
 # 组合报告只存本地，不公开
 reports/portfolio-latest.md
 
