@@ -129,8 +129,18 @@ python3 tools/twstock_data.py search 國巨
 
 | 路徑 | 適用 skill | 執行方式 |
 |------|-----------|---------|
-| **重型：多 Agent 並行** | `investment-team`、`earnings-team`、`private-company-research`、`deep-company-series`、`news-pulse`、`industry-research` | 依該 skill 定義啟動 Team Lead 並行調度多個 Agent，各自獨立搜索、獨立判斷 |
-| **輕型：直連工具** | `investment-checklist`、`quality-screen`、`thesis-tracker`、`thesis-drift`、`portfolio-review`、`earnings-review`、`management-deep-dive`、`industry-funnel`、`income-investment` | 不經 Agent 層，直接調用工具層取數分析，快進快出 |
+| **重型：多視角並行研究** | `investment-team`、`earnings-team`、`private-company-research`、`deep-company-series`、`news-pulse`、`industry-research` | Team Lead 調度多個 Agent，**按視角切分**（四大師各一），各自獨立搜索、獨立判斷、互相挑戰，最後綜合研判 |
+| **輕型：直連工具** | `investment-checklist`、`quality-screen`、`thesis-tracker`、`thesis-drift`、`portfolio-review`、`earnings-review`、`management-deep-dive`、`industry-funnel`、`income-investment` | 不經第二層多視角研究，直接調用工具層取數分析。**仍可用 Agent 加速資料收集**（如 `investment-checklist` 對多公司時每家一個 Agent），但那是工具層的並行，不是視角層的並行 |
+
+**兩者的差別不在「用不用 Agent」，而在「Agent 按什麼切分、做什麼事」**：
+
+| | 輕型 | 重型 |
+|---|------|------|
+| Agent 切分依據 | 按**標的**切（一家公司一個） | 按**視角**切（一位大師一個） |
+| Agent 職責 | 收集資料 | 獨立研究並下判斷 |
+| 彼此關係 | 互不相干，做同樣的事 | 交叉質證，可能結論衝突 |
+| 有無 Team Lead | 無 | 有，負責綜合研判 |
+| 並行的目的 | **省時間** | **產生分歧** |
 
 #### 重型路徑的強制要求
 
@@ -161,10 +171,15 @@ Team Lead 綜合研判時，不要為了報告好看而強行調和分歧。
 #### 輕型路徑的說明
 
 輕型 skill 直連工具層（`tools/twstock_data.py`、`tools/financial_rigor.py`、
-WebSearch／WebFetch），不啟動 Agent。
+WebSearch／WebFetch），不經第二層的多視角並行研究。
 
-這是**設計使然，不是簡化**——輕型 skill 的價值在於快速給出判斷，
-加上 Agent 調度只會拖慢速度而不增加準確度。
+這是**設計使然，不是簡化**——輕型 skill 的價值在於快速給出判斷。
+以 `investment-checklist` 為例，它的六關檢核本身就是一套完整的判斷框架，
+再疊上四大師分頭研究只會拖慢速度，不會提高準確度。
+
+注意輕型 skill **仍可能用 Agent**：`investment-checklist` 分析多家公司時，
+會每家啟動一個後台 Agent 平行收集資料。但那些 Agent 做的是同一件事（取數），
+彼此沒有觀點差異，屬於**工具層的加速手段**，與重型的多視角交叉質證性質不同。
 報告中穿插四大師語錄是**風格要求**，與是否啟動 Agent 層無關，兩者不要混淆。
 
 ---
