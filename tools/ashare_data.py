@@ -16,17 +16,22 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from decimal import Decimal, ROUND_HALF_EVEN
 
 _TIMEOUT = 15
 
+# curl 路径按平台解析：Windows/Git-Bash 下 curl 位于 /mingw64/bin，
+# 写死 /usr/bin/curl 会导致 FileNotFoundError。
+_CURL = shutil.which("curl") or "/usr/bin/curl"
+
 
 def _curl(url):
     """用 curl --noproxy 直连，绕过系统代理。"""
     result = subprocess.run(
-        ["/usr/bin/curl", "-s", "--noproxy", "*",
+        [_CURL, "-s", "--noproxy", "*",
          "-H", "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
          url],
         capture_output=True, timeout=_TIMEOUT,
