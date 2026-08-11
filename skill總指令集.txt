@@ -1,0 +1,29 @@
+完整 20 個 skill
+
+Skill	用途
+選標的	
+/industry-funnel	全行業漏斗篩到 3 家
+/quality-screen	7 條指標快速排除非一流公司
+/industry-research	產業鏈全景掃描
+/bottleneck-hunter	🆕 供應鏈瓶頸套利（找卡脖子環節）
+研究公司	
+/investment-checklist	六關評分，最快
+/investment-research	四大師綜合分析
+/investment-team	四角色平行分析，最重
+/private-company-research	未上市公司
+/management-deep-dive	管理層專題（買股票就是買人）
+/deep-company-series	🆕 一家公司拆成 3-8 篇長文
+/income-investment	🆕 配息／收益型標的分析
+持有紀律	
+/thesis-tracker	記錄買入理由，長期維護
+/thesis-drift	檢測事實變了還是說法變了
+/portfolio-review	組合層級檢視
+事件驅動	
+/earnings-review	財報精讀
+/earnings-team	四大師平行解讀財報
+/news-pulse	股價異動快速歸因
+其他	
+/dyp-ask	🆕 用段永平的方式思考問答
+/wechat-article	轉成公眾號文章
+/financial-data	🆕 不是指令，是數據取得規範，被其他 skill 引用
+補充：/financial-data 你不會直接叫它，它是其他 skill 內部引用的數據源標準。
