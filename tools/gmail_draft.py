@@ -160,7 +160,8 @@ def md_to_plain(md: str) -> tuple[str, str]:
             continue
         body_lines.append(line)
 
-    body = f"標題：{subject}\n\n" + "\n".join(body_lines).strip() + "\n"
+    # 內文不重複主旨，直接從第一個段落（DONE）開始
+    body = "\n".join(body_lines).strip() + "\n"
     return subject, body
 
 
