@@ -15,6 +15,30 @@ description: 投研總調度：用自然語言提問，自動判斷該跑哪些 
 > 使用者的提問可能非常口語，例如「幫我看國巨最近怎麼樣，是不是可買」「台股半導體有哪些值得研究的」「台達電這份報告幫我抓重點」。
 > 不要因為問句不正式就降低研究標準，也不要反問一堆參數才開始做。**能自行判斷的就自行判斷，只有判錯會導致整份研究白做時才發問。**
 
+## 本 skill 在三層架構中的位置
+
+本專案的完整研究路徑分三層，`/ask` 是**第一層之前的路由器**，
+它不取代任何一層，而是幫使用者自動選對入口：
+
+```
+使用者自然語言提問
+        ↓
+    /ask（路由器）— 解析意圖、選 skill、疊加客製化
+        ↓
+① Skill 入口層 —— 依場景選定的一個或多個 skill
+        ↓
+② 多 Agent 並行核心 —— Team Lead 調度四大師視角並行研究
+   （僅重型 skill 經過此層，輕型 skill 直接跳到第三層）
+        ↓
+③ 工具與數據層 —— twstock_data.py／financial_rigor.py／WebSearch
+        ↓
+   結構化研究報告 reports/{公司名}/*.md
+```
+
+**關鍵**：`/ask` 只負責路由與最終彙整，**不得繞過被路由 skill 原本的執行層級**。
+路由到重型 skill 就要真的啟動第二層 Agent 並行（見 2.3 節），
+路由到輕型 skill 才直連第三層工具層。
+
 ---
 
 ## 第一步：意圖解析
@@ -98,7 +122,54 @@ python3 tools/twstock_data.py search 國巨
 - **無依賴時可並行**，節省時間。
 - **在動手前，先用一兩句告訴使用者你打算跑哪些 skill、為什麼。** 不需要等使用者同意，說完就開始做。
 
-### 2.3 執行既有 skill 的規範
+### 2.3 執行路徑分流：重型（多 Agent 並行）vs 輕型（直連工具）
+
+被路由到的 skill 分兩種執行路徑，**不可混淆**。
+判斷依據是該 skill 本身的設計，不是使用者問句的輕重。
+
+| 路徑 | 適用 skill | 執行方式 |
+|------|-----------|---------|
+| **重型：多 Agent 並行** | `investment-team`、`earnings-team`、`private-company-research`、`deep-company-series`、`news-pulse`、`industry-research` | 依該 skill 定義啟動 Team Lead 並行調度多個 Agent，各自獨立搜索、獨立判斷 |
+| **輕型：直連工具** | `investment-checklist`、`quality-screen`、`thesis-tracker`、`thesis-drift`、`portfolio-review`、`earnings-review`、`management-deep-dive`、`industry-funnel`、`income-investment` | 不經 Agent 層，直接調用工具層取數分析，快進快出 |
+
+#### 重型路徑的強制要求
+
+路由到重型 skill 時，**必須真的啟動多 Agent 並行**，不得用單線程「模擬」四大師視角、
+再把四段文字寫進同一份報告——那是假的團隊研究，會失去交叉質證的價值。
+
+執行前必檢查（照該 skill 自身規定，通常是 `investment-team` 的第一步¾）：
+
+**WebSearch 權限預檢**——後台 Agent 無法彈出互動式權限確認。
+若 `WebSearch` 未在 `.claude/settings.local.json` 或 `~/.claude/settings.json` 的
+`permissions.allow` 白名單中，子 Agent 的聯網搜索會被**靜默攔截**，
+退化為僅憑訓練知識作答，卻仍輸出一份「看起來完整、實則未聯網」的偽研究。
+
+```bash
+grep -l '"WebSearch"' .claude/settings.local.json ~/.claude/settings.local.json ~/.claude/settings.json 2>/dev/null
+```
+
+未命中就**停下來提示使用者放行**，不要啟動 Agent。
+
+#### 衝突處理原則
+
+多 Agent 的結論**允許衝突，衝突本身就是資訊**。
+
+Team Lead 綜合研判時，不要為了報告好看而強行調和分歧。
+四大師視角不一致時，應如實呈現：誰看多、誰看空、分歧點在哪、
+哪一方的證據更紮實。**分歧點往往就是這筆投資真正的風險所在。**
+
+#### 輕型路徑的說明
+
+輕型 skill 直連工具層（`tools/twstock_data.py`、`tools/financial_rigor.py`、
+WebSearch／WebFetch），不啟動 Agent。
+
+這是**設計使然，不是簡化**——輕型 skill 的價值在於快速給出判斷，
+加上 Agent 調度只會拖慢速度而不增加準確度。
+報告中穿插四大師語錄是**風格要求**，與是否啟動 Agent 層無關，兩者不要混淆。
+
+---
+
+### 2.4 執行既有 skill 的規範
 
 被路由到的 skill，一律**照該 skill 原本的 `.md` 定義完整執行**，包含它的資料要求、分析框架、報告格式、命名規範。
 本 skill 只在其上疊加：市場限定（第 1.2 節）、台股資料源（第三步）、白話摘要與明確結論（第四步）。
