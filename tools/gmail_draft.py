@@ -165,6 +165,30 @@ def md_to_plain(md: str) -> tuple[str, str]:
     return subject, body
 
 
+def list_drafts(service):
+    """列出草稿匣中的日報草稿，回傳 [(id, subject), ...]。"""
+    result = service.users().drafts().list(userId="me", maxResults=50).execute()
+    drafts = []
+    for item in result.get("drafts", []):
+        detail = (
+            service.users()
+            .drafts()
+            .get(userId="me", id=item["id"], format="metadata")
+            .execute()
+        )
+        headers = detail["message"].get("payload", {}).get("headers", [])
+        subject = next(
+            (h["value"] for h in headers if h["name"].lower() == "subject"), "(無主旨)"
+        )
+        drafts.append((item["id"], subject))
+    return drafts
+
+
+def delete_draft(service, draft_id: str):
+    """刪除指定草稿。"""
+    service.users().drafts().delete(userId="me", id=draft_id).execute()
+
+
 def create_draft(service, subject: str, body: str):
     """在 Gmail 建立草稿，回傳草稿 id。"""
     message = EmailMessage()
@@ -189,7 +213,19 @@ def main():
     parser.add_argument(
         "--dry-run", action="store_true", help="只印出郵件內容，不建立草稿"
     )
+    parser.add_argument("--list", action="store_true", help="列出草稿匣現有草稿")
+    parser.add_argument("--delete", metavar="ID", help="刪除指定 id 的草稿")
     args = parser.parse_args()
+
+    if args.list:
+        for draft_id, subject in list_drafts(get_service()):
+            print(f"{draft_id}\t{subject}")
+        return
+
+    if args.delete:
+        delete_draft(get_service(), args.delete)
+        print(f"草稿已刪除（id: {args.delete}）")
+        return
 
     path = REPORT_DIR / args.file if args.file else latest_report()
     if not path.exists():
