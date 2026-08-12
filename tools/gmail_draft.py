@@ -40,11 +40,14 @@ ROOT = Path(__file__).resolve().parent.parent
 GMAIL_DIR = ROOT / ".gmail"
 CREDENTIALS = GMAIL_DIR / "credentials.json"
 TOKEN = GMAIL_DIR / "token.json"
-REPORT_DIR = ROOT / "reports" / "日報"
+DAILY_DIR = ROOT / "reports" / "日報"
+REPORT_DIR = DAILY_DIR / "日報存檔"
+PDF_DIR = DAILY_DIR / "PDF附件"
 
 # 寄件設定
 SENDER = "t114368508@ntut.org.tw"
-RECIPIENT = "japanfinance2020@gmail.com"
+RECIPIENTS = ["schuang@ntut.edu.tw", "japanfinance2020@gmail.com"]
+CC = ["t114368505@ntut.org.tw", "t114368508@ntut.org.tw"]
 
 
 def get_service():
@@ -189,13 +192,32 @@ def delete_draft(service, draft_id: str):
     service.users().drafts().delete(userId="me", id=draft_id).execute()
 
 
-def create_draft(service, subject: str, body: str):
+def collect_pdfs():
+    """取得所有日報 PDF，最新的排在最前面。
+
+    依規則，每封日報都附上先前所有日報的 PDF，最新在最上面。
+    """
+    if not PDF_DIR.exists():
+        return []
+    return sorted(PDF_DIR.glob("日報附件-*.pdf"), key=lambda p: p.name, reverse=True)
+
+
+def create_draft(service, subject: str, body: str, attachments=None):
     """在 Gmail 建立草稿，回傳草稿 id。"""
     message = EmailMessage()
     message.set_content(body, charset="utf-8")
-    message["To"] = RECIPIENT
+    message["To"] = ", ".join(RECIPIENTS)
+    message["Cc"] = ", ".join(CC)
     message["From"] = SENDER
     message["Subject"] = subject
+
+    for path in attachments or []:
+        message.add_attachment(
+            path.read_bytes(),
+            maintype="application",
+            subtype="pdf",
+            filename=path.name,
+        )
 
     encoded = base64.urlsafe_b64encode(message.as_bytes()).decode()
     draft = (
@@ -232,11 +254,18 @@ def main():
         sys.exit(f"找不到檔案：{path}")
 
     subject, body = md_to_plain(path.read_text(encoding="utf-8"))
+    pdfs = collect_pdfs()
 
     print(f"來源檔案：{path.name}")
     print(f"寄件者：{SENDER}")
-    print(f"收件者：{RECIPIENT}")
+    print(f"收件者：{', '.join(RECIPIENTS)}")
+    print(f"副本：{', '.join(CC)}")
     print(f"主旨：{subject}")
+    if pdfs:
+        total = sum(p.stat().st_size for p in pdfs) // 1024
+        print(f"附件（{len(pdfs)} 個，共 {total} KB）：")
+        for p in pdfs:
+            print(f"  - {p.name}（{p.stat().st_size // 1024} KB）")
     print("-" * 60)
     print(body)
     print("-" * 60)
@@ -246,7 +275,7 @@ def main():
         return
 
     try:
-        draft_id = create_draft(get_service(), subject, body)
+        draft_id = create_draft(get_service(), subject, body, pdfs)
     except HttpError as err:
         sys.exit(f"建立草稿失敗：{err}")
 

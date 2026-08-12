@@ -10,7 +10,11 @@
 reports/日報/
 ├── README.md              — 本說明檔
 ├── 進行中-下次日報.md      — 累積區：記錄尚未寫進日報的進度
-└── 日報-YYYYMMDD.md       — 已送出的日報存檔
+├── 截圖清單.json           — 報告轉圖片的來源設定
+├── pdf清單.json            — PDF 各頁對應的 skill 與標的
+├── 日報存檔/               — 已送出的日報（日報-YYYYMMDD.md）
+├── PDF附件/                — 日報附件（日報附件-YYYYMMDD.pdf）
+└── 截圖/                   — PDF 使用的報告渲染圖
 ```
 
 ---
@@ -123,11 +127,25 @@ python tools/gmail_draft.py --list               # 列出草稿匣的 id 與主�
 python tools/gmail_draft.py --delete <id>        # 刪除指定草稿
 ```
 
-**寄件設定**（寫在腳本的 `SENDER` / `RECIPIENT` 常數）：
+**寄件設定**（寫在腳本的 `SENDER` / `RECIPIENTS` / `CC` 常數）：
 
 - 寄件者：t114368508@ntut.org.tw（學校帳號）
-- 收件者：japanfinance2020@gmail.com（金田教授）
-- 內文純文字，無副本
+- 收件者：schuang@ntut.edu.tw、japanfinance2020@gmail.com
+- 副本：t114368505@ntut.org.tw（林之歆）、t114368508@ntut.org.tw（本人）
+- 內文純文字，附件為 PDF
+
+**內文與 PDF 的分工**：內文寫「做了什麼」，PDF 放「實作的結果」。
+PDF 僅在使用者明確要求時才製作，不主動產出。
+
+**PDF 附件累積規則**：每封日報附上先前所有日報的 PDF，最新的排在最上面。
+腳本會自動掃 `PDF附件/` 目錄並依檔名反向排序，不需手動指定。
+
+**回覆而非新開信件**：自第二封起，每天的日報以「回覆」前一封的方式寄出，
+維持同一個信件串。首封（2026-08-12）為新開信件。
+
+**與林之歆日報的合併**：同組另一位學生林之歆通常會先寄出他的日報。
+合併方式是**在他的內容後面接上本人的日報，完全不更動他的內容**。
+他請假期間，其段落填「本日無進度」。
 
 **憑證位置**：`.gmail/credentials.json`（OAuth 用戶端憑證）與
 `.gmail/token.json`（授權後的存取權杖）。兩者皆已列入 `.gitignore`，不會入庫。

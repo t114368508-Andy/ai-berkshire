@@ -45,3 +45,11 @@ token.json
 reports/portfolio-latest.md
 
 # 实盘记录/ 公开权重口径版；原始账本（含股数/金额）在 local/实盘记录-原始/（已被 /local/ 规则覆盖）
+
+# ===== 日報截圖：由 md_to_image.py 產生，可重新生成不入庫 =====
+reports/日報/截圖/
+
+# ===== 掃描暫存檔：執行過程產生，不入庫 =====
+tools/_scan_resume.py
+tools/_tw_scan.json
+tools/_tw_universe.json
