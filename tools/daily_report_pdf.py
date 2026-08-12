@@ -8,7 +8,7 @@
 
 用法：
     python tools/daily_report_pdf.py --date 20260812
-    python tools/daily_report_pdf.py --date 20260812 --config reports/日報/pdf清單.json
+    python tools/daily_report_pdf.py --date 20260812 --config reports/1.日報/pdf清單.json
 """
 
 import argparse
@@ -28,7 +28,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parent.parent
-DAILY_DIR = ROOT / "reports" / "日報"
+DAILY_DIR = ROOT / "reports" / "1.日報"
 PDF_DIR = DAILY_DIR / "PDF附件"
 
 # 附件檔名與封面標題皆冠上姓名，與同組其他人的附件區隔
@@ -136,7 +136,7 @@ def build(items, out_path, title, font):
 def main():
     p = argparse.ArgumentParser(description="產生日報 PDF 附件")
     p.add_argument("--date", required=True, help="日期，格式 YYYYMMDD")
-    p.add_argument("--config", help="JSON 清單（預設 reports/日報/pdf清單.json）")
+    p.add_argument("--config", help="JSON 清單（預設 reports/1.日報/pdf清單.json）")
     args = p.parse_args()
 
     cfg_path = Path(args.config) if args.config else DAILY_DIR / "pdf清單.json"

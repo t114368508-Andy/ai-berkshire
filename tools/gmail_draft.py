@@ -3,7 +3,7 @@
 """
 日報 Gmail 草稿建立工具
 
-讀取 reports/日報/ 下的日報 Markdown，轉成純文字後在 Gmail 建立草稿。
+讀取 reports/1.日報/ 下的日報 Markdown，轉成純文字後在 Gmail 建立草稿。
 只建草稿、不寄出——寄送鍵永遠在使用者手上。
 
 用法：
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GMAIL_DIR = ROOT / ".gmail"
 CREDENTIALS = GMAIL_DIR / "credentials.json"
 TOKEN = GMAIL_DIR / "token.json"
-DAILY_DIR = ROOT / "reports" / "日報"
+DAILY_DIR = ROOT / "reports" / "1.日報"
 REPORT_DIR = DAILY_DIR / "日報存檔"
 PDF_DIR = DAILY_DIR / "PDF附件"
 

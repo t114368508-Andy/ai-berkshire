@@ -7,9 +7,9 @@ Markdown 報告轉圖片工具（日報附件用）
 透過 Chrome headless 模式截取渲染後的網頁。
 
 用法：
-    python tools/md_to_image.py --config reports/日報/截圖清單.json
+    python tools/md_to_image.py --config reports/1.日報/截圖清單.json
     python tools/md_to_image.py --file reports/andy1/國巨/國巨-checklist-20260811.md \
-                                --out reports/日報/截圖/1.png --lines 60
+                                --out reports/1.日報/截圖/1.png --lines 60
 
 注意：本工具產出的是「報告內容渲染圖」，不是操作畫面截圖。
 用於呈現報告產出結果，不宜聲稱為執行過程的畫面記錄。
