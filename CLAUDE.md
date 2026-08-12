@@ -16,6 +16,20 @@ assets/          — 图片等静态资源
 
 ## 报告目录结构
 
+### 本人產出的報告一律存放於 `reports/andy1/`（最高優先級）
+
+本倉庫 fork 自上游專案，`reports/` 根目錄下混有上游原作者的既有報告。
+為區隔兩者，**本人（andy1）使用 skill 產出的所有報告一律存入 `reports/andy1/`**，
+上游原作者的既有報告維持原位不動、不改寫、不搬移。
+
+下方命名規範中所有 `reports/` 開頭的路徑，實際存檔時皆應理解為 `reports/andy1/`。
+例如個股 checklist 存為 `reports/andy1/{公司名}/{公司名}-checklist-{YYYYMMDD}.md`，
+行業漏斗報告存為 `reports/andy1/{行業名}-funnel-{YYYYMMDD}.md`。
+
+例外：`reports/日報/` 為工作日報存放區，性質屬工作記錄而非投研報告，維持在 `reports/` 下不搬移。
+
+---
+
 所有报告按**公司名**建文件夹，公司相关的所有报告放在对应文件夹内：
 
 ```
