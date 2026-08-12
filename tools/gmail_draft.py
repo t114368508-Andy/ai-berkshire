@@ -199,7 +199,9 @@ def collect_pdfs():
     """
     if not PDF_DIR.exists():
         return []
-    return sorted(PDF_DIR.glob("日報附件-*.pdf"), key=lambda p: p.name, reverse=True)
+    # 檔名格式為「姓名-日報附件-YYYYMMDD.pdf」，依日期反向排序讓最新的排最前
+    pdfs = list(PDF_DIR.glob("*日報附件-*.pdf"))
+    return sorted(pdfs, key=lambda p: p.stem.split("-")[-1], reverse=True)
 
 
 def create_draft(service, subject: str, body: str, attachments=None):

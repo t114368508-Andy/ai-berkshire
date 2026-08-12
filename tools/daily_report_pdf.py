@@ -28,7 +28,11 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT_DIR = ROOT / "reports" / "日報"
+DAILY_DIR = ROOT / "reports" / "日報"
+PDF_DIR = DAILY_DIR / "PDF附件"
+
+# 附件檔名與封面標題皆冠上姓名，與同組其他人的附件區隔
+AUTHOR = "鄭又瑄"
 
 # Windows 內建的繁體中文字型，依序尋找可用者
 FONT_CANDIDATES = [
@@ -135,14 +139,15 @@ def main():
     p.add_argument("--config", help="JSON 清單（預設 reports/日報/pdf清單.json）")
     args = p.parse_args()
 
-    cfg_path = Path(args.config) if args.config else REPORT_DIR / "pdf清單.json"
+    cfg_path = Path(args.config) if args.config else DAILY_DIR / "pdf清單.json"
     if not cfg_path.exists():
         sys.exit(f"找不到清單檔：{cfg_path}")
 
     items = json.loads(cfg_path.read_text(encoding="utf-8"))
     d = args.date
-    title = f"日報附件 {d[:4]}-{d[4:6]}-{d[6:]}"
-    out = REPORT_DIR / f"日報附件-{d}.pdf"
+    # 檔名與封面標題都帶上姓名，避免與同組其他人的附件混淆
+    title = f"{AUTHOR} 日報附件 {d[:4]}-{d[4:6]}-{d[6:]}"
+    out = PDF_DIR / f"{AUTHOR}-日報附件-{d}.pdf"
 
     font = register_font()
     print(f"產生 PDF：{out.name}")
