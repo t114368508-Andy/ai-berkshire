@@ -26,7 +26,8 @@ assets/          — 图片等静态资源
 例如個股 checklist 存為 `reports/andy1/{公司名}/{公司名}-checklist-{YYYYMMDD}.md`，
 行業漏斗報告存為 `reports/andy1/{行業名}-funnel-{YYYYMMDD}.md`。
 
-例外：`reports/日報/` 為工作日報存放區，性質屬工作記錄而非投研報告，維持在 `reports/` 下不搬移。
+工作日報已移出本倉庫，改置於 `D:\Claude\金融AI\日報\`（獨立 git 倉庫），
+因其涵蓋範圍為工作區底下所有專案，不限本專案。相關規範見 `D:\Claude\金融AI\CLAUDE.md`。
 
 ---
 
