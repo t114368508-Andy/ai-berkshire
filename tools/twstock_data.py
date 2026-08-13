@@ -167,6 +167,71 @@ def cmd_quote(stock_id):
         print("\n  ⚠️ 发行股数获取失败，市值请另行验算")
 
 
+def cmd_volume(stock_id):
+    """量能分析：当日量 vs 多组均量，判断放量/缩量。
+
+    量比 = 当日量 / 均量。判断「缩量」必须有均量基准，单看当日张数没有意义。
+    5 日反应短线异常，20 日为最常用平衡点，60 日代表该股的成交常态。
+    """
+    name, board = _stock_name(stock_id)
+    prices = _get("TaiwanStockPrice", data_id=stock_id, start_date=_days_ago(150))
+    if not prices:
+        print(f"❌ 未找到股票 {stock_id} 的行情数据")
+        return
+
+    vols = [p["Trading_Volume"] / 1000 for p in prices]  # 张
+    today = prices[-1]
+    today_vol = vols[-1]
+
+    print("=" * 60)
+    print(f"量能分析: {name} ({stock_id}) [{board}]  数据源: FinMind")
+    print("=" * 60)
+    print(f"  日期:       {today['date']}")
+    print(f"  收盘价:     {today['close']} 新台币")
+    if len(prices) >= 2:
+        chg = today["close"] - prices[-2]["close"]
+        print(f"  涨跌:       {chg:+.2f} ({chg / prices[-2]['close'] * 100:+.2f}%)")
+    print(f"  成交量:     {today_vol:,.0f} 张")
+    print(f"  成交额:     {_fmt_yi(today.get('Trading_money', 0))}新台币")
+
+    print(f"\n  {'均量基准':<12}{'均量(张)':>12}{'量比':>10}   判定")
+    print(f"  {'-' * 52}")
+    for days, label in [(5, "5 日均量"), (20, "20 日均量"), (60, "60 日均量")]:
+        if len(vols) < days + 1:
+            continue
+        # 排除当日，避免今天的量把自己的基准拉高
+        avg = sum(vols[-(days + 1):-1]) / days
+        ratio = today_vol / avg if avg else 0
+        if ratio >= 1.5:
+            verdict = "🔴 明显放量"
+        elif ratio >= 1.2:
+            verdict = "🟠 温和放量"
+        elif ratio >= 0.8:
+            verdict = "🟡 量能正常"
+        else:
+            verdict = "🔵 明显缩量"
+        print(f"  {label:<12}{avg:>12,.0f}{ratio:>10.2f}   {verdict}")
+
+    # 近 10 日量价对照——单日量比容易误判，要看趋势
+    print(f"\n  近 10 日量价:")
+    print(f"  {'日期':<12}{'收盘':>8}{'涨跌%':>9}{'成交量(张)':>13}{'量比(20日)':>12}")
+    print(f"  {'-' * 54}")
+    for i in range(max(0, len(prices) - 10), len(prices)):
+        if i < 21:
+            continue
+        avg20 = sum(vols[i - 20:i]) / 20
+        ratio = vols[i] / avg20 if avg20 else 0
+        prev = prices[i - 1]["close"]
+        pct = (prices[i]["close"] - prev) / prev * 100 if prev else 0
+        print(
+            f"  {prices[i]['date']:<12}{prices[i]['close']:>8.1f}{pct:>9.2f}"
+            f"{vols[i]:>13,.0f}{ratio:>12.2f}"
+        )
+
+    print(f"\n  量比 = 当日量 ÷ 均量（均量已排除当日，避免基准被自己拉高）")
+    print(f"  ≥1.5 明显放量 | 1.2-1.5 温和放量 | 0.8-1.2 正常 | <0.8 明显缩量")
+
+
 def cmd_valuation(stock_id):
     """估值指标 + 52周高低。"""
     name, board = _stock_name(stock_id)
@@ -368,6 +433,7 @@ def main():
 
     for cmd, help_text in [
         ("quote", "最新行情 + 市值验算"),
+        ("volume", "量能分析（当日量 vs 5/20/60日均量、量比）"),
         ("valuation", "估值指标（PER/PBR/殖利率/52周高低）"),
         ("financials", "近5年年度核心财务"),
         ("revenue", "近13个月月营收及同比"),
@@ -390,6 +456,7 @@ def main():
         else:
             {
                 "quote": cmd_quote,
+                "volume": cmd_volume,
                 "valuation": cmd_valuation,
                 "financials": cmd_financials,
                 "revenue": cmd_revenue,
