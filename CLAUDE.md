@@ -26,6 +26,13 @@ assets/          — 图片等静态资源
 例如個股 checklist 存為 `reports/andy1/{公司名}/{公司名}-checklist-{YYYYMMDD}.md`，
 行業漏斗報告存為 `reports/andy1/{行業名}-funnel-{YYYYMMDD}.md`。
 
+**「放根目錄」一律指 `reports/andy1/` 的根，不是 `reports/` 的根。**
+下方結構圖與命名規範表格中標註「（根目录）」的項目——行業報告、漏斗報告、
+主題判斷報告、多公司報告、以及 `portfolio-latest.md` 組合報告——全部適用本規則，
+沒有例外。skill 文件本身寫的路徑（如 `portfolio-review` 指定
+`reports/portfolio-latest.md`）**不構成放在 `reports/` 根目錄的理由**，
+本規範優先於各 skill 文件的路徑規定。
+
 工作日報已移出本倉庫，改置於 `D:\Claude\金融AI\日報\`（獨立 git 倉庫），
 因其涵蓋範圍為工作區底下所有專案，不限本專案。相關規範見 `D:\Claude\金融AI\CLAUDE.md`。
 
