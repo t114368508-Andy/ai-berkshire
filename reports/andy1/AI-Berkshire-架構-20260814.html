@@ -1,0 +1,423 @@
+<title>AI Berkshire 架構</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-2: #efece3;
+    --ink: #221f19;
+    --ink-dim: #6b6558;
+    --line: #d9d2c1;
+    --accent: #2f6f62;
+    --accent-ink: #1f4d43;
+    --accent-soft: #e4efe9;
+    --warn: #9a5b28;
+    --warn-soft: #f3e6d7;
+    --code-bg: #efece1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16140f;
+      --surface: #1f1c15;
+      --surface-2: #262219;
+      --ink: #ece7da;
+      --ink-dim: #a9a190;
+      --line: #3c362a;
+      --accent: #5fb39d;
+      --accent-ink: #bfe8db;
+      --accent-soft: #223a33;
+      --warn: #d99a5b;
+      --warn-soft: #3a2c1c;
+      --code-bg: #262219;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16140f;
+    --surface: #1f1c15;
+    --surface-2: #262219;
+    --ink: #ece7da;
+    --ink-dim: #a9a190;
+    --line: #3c362a;
+    --accent: #5fb39d;
+    --accent-ink: #bfe8db;
+    --accent-soft: #223a33;
+    --warn: #d99a5b;
+    --warn-soft: #3a2c1c;
+    --code-bg: #262219;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+    line-height: 1.75;
+    padding: 56px 24px 80px;
+  }
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-dim);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 6px;
+  }
+  .subtitle {
+    font-size: 16px;
+    color: var(--ink-dim);
+    max-width: 62ch;
+    margin: 0 0 40px;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 56px 0 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 .num {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+  }
+  .section-note {
+    font-size: 14px;
+    color: var(--ink-dim);
+    margin: 0 0 24px;
+    max-width: 66ch;
+  }
+
+  p { margin: 0 0 14px; max-width: 68ch; }
+  code {
+    font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+
+  figure { margin: 0 0 8px; }
+  .diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+  }
+  svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  figcaption {
+    font-size: 13px;
+    color: var(--ink-dim);
+    margin-top: 12px;
+    max-width: 68ch;
+  }
+
+  .node rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.6; }
+  .node .title { fill: var(--ink); font-size: 13px; font-weight: 700; }
+  .node .sub { fill: var(--ink-dim); font-size: 10.5px; }
+  .flow { stroke: var(--ink-dim); stroke-width: 1.6; fill: none; }
+  .flow-label { fill: var(--ink-dim); font-size: 11px; }
+  .accent-flow { stroke: var(--accent); }
+  .tag rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 3 3; }
+  .tag .title { fill: var(--accent-ink); font-size: 12px; font-weight: 700; }
+  .tag .sub { fill: var(--accent-ink); font-size: 10px; opacity: 0.85; }
+  .warn rect { stroke: var(--warn); stroke-dasharray: 3 3; }
+  .warn .title { fill: var(--warn); }
+  .dim rect { stroke-dasharray: 3 3; opacity: 0.72; }
+  .dashed { stroke-dasharray: 5 4; }
+
+  .callouts {
+    list-style: none;
+    padding: 0;
+    margin: 22px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+  .callouts li {
+    font-size: 14px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    max-width: 72ch;
+  }
+  .callouts li.warn-item { border-left-color: var(--warn); }
+  .callouts b { font-weight: 700; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    color: var(--ink-dim);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+  }
+  td.path code { white-space: nowrap; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-dim);
+  }
+</style>
+
+<main>
+  <div class="eyebrow">系統架構 · 依實際程式碼繪製</div>
+  <h1>AI Berkshire 架構</h1>
+  <p class="subtitle">
+    這套系統不是傳統的可執行程式，而是一套給 Claude Code／Codex 讀的
+    Markdown 規章（22 個 skill），配上少量 Python 資料工具。以下依實際
+    原始碼繪出兩張圖：使用者提問後系統怎麼跑（執行期），以及規章檔怎麼
+    分發給兩種 CLI 工具使用（建置期）。
+  </p>
+
+  <h2><span class="num">01</span>執行期資料流</h2>
+  <p class="section-note">
+    從使用者輸入一句話，到報告寫進 <code>reports/andy1/</code> 為止的完整路徑。
+  </p>
+
+  <figure>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 920 662" role="img" aria-label="使用者提問經 /ask 路由器解析後，依路由表選定 skill，skill 開頭已引用 customization.md 規則，再依輕型或重型路徑執行：輕型直連 tools 資料工具，重型由 Team Lead 調度多 Agent 並行且需要 .claude/settings.local.json 白名單 WebSearch 否則靜默退化，兩條路徑最終都輸出到 reports/andy1/">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--ink-dim)"></path>
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"></path>
+          </marker>
+          <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"></path>
+          </marker>
+        </defs>
+
+        <!-- 1. 使用者提問 -->
+        <g class="node">
+          <rect x="330" y="16" width="260" height="52" rx="8"></rect>
+          <text x="460" y="38" text-anchor="middle" class="title">使用者提問</text>
+          <text x="460" y="55" text-anchor="middle" class="sub">自然語言，例如「興勤明天可以買嗎」</text>
+        </g>
+        <line x1="460" y1="68" x2="460" y2="106" class="flow" marker-end="url(#arrow)"></line>
+        <text x="472" y="90" class="flow-label">文字輸入</text>
+
+        <!-- 2. /ask 路由器 -->
+        <g class="node">
+          <rect x="300" y="106" width="320" height="62" rx="8"></rect>
+          <text x="460" y="130" text-anchor="middle" class="title">/ask 路由器　skills/ask.md</text>
+          <text x="460" y="147" text-anchor="middle" class="sub">解析標的／市場／產出型態 → 查路由表</text>
+        </g>
+        <line x1="460" y1="168" x2="460" y2="206" class="flow" marker-end="url(#arrow)"></line>
+        <text x="466" y="190" class="flow-label">依路由表選定</text>
+
+        <!-- 3. 選定的 skill -->
+        <g class="node">
+          <rect x="300" y="206" width="320" height="62" rx="8"></rect>
+          <text x="460" y="230" text-anchor="middle" class="title">選定的 skill　skills/{name}.md</text>
+          <text x="460" y="247" text-anchor="middle" class="sub">研究方法本體，決定要做什麼分析</text>
+        </g>
+
+        <!-- customization tag -->
+        <line x1="620" y1="237" x2="660" y2="237" class="flow dashed"></line>
+        <text x="640" y="228" text-anchor="middle" class="flow-label">開頭引用</text>
+        <g class="node tag">
+          <rect x="660" y="204" width="230" height="66" rx="8"></rect>
+          <text x="775" y="226" text-anchor="middle" class="title">skills/customization.md</text>
+          <text x="775" y="242" text-anchor="middle" class="sub">市場限定／台股指標／</text>
+          <text x="775" y="255" text-anchor="middle" class="sub">明確結論／白話重點</text>
+        </g>
+
+        <!-- fork -->
+        <line x1="460" y1="268" x2="460" y2="292" class="flow"></line>
+        <line x1="460" y1="292" x2="230" y2="322" class="flow" marker-end="url(#arrow)"></line>
+        <line x1="460" y1="292" x2="650" y2="322" class="flow" marker-end="url(#arrow)"></line>
+        <text x="300" y="300" class="flow-label">輕型</text>
+        <text x="580" y="300" class="flow-label">重型</text>
+
+        <!-- 4a 輕型 -->
+        <g class="node">
+          <rect x="130" y="322" width="200" height="54" rx="8"></rect>
+          <text x="230" y="345" text-anchor="middle" class="title">輕型執行</text>
+          <text x="230" y="362" text-anchor="middle" class="sub">不經多視角並行，同一件事逐標的取數</text>
+        </g>
+        <line x1="230" y1="376" x2="230" y2="410" class="flow" marker-end="url(#arrow)"></line>
+
+        <!-- 5a tools -->
+        <g class="node">
+          <rect x="130" y="410" width="200" height="54" rx="8"></rect>
+          <text x="230" y="433" text-anchor="middle" class="title">tools/*.py 資料工具</text>
+          <text x="230" y="450" text-anchor="middle" class="sub">twstock_data／report_audit 等 20 支</text>
+        </g>
+        <line x1="230" y1="464" x2="230" y2="494" class="flow dashed"></line>
+        <text x="238" y="482" class="flow-label">未接上</text>
+
+        <!-- 未整合 -->
+        <g class="node dim">
+          <rect x="130" y="494" width="200" height="52" rx="8"></rect>
+          <text x="230" y="516" text-anchor="middle" class="title">尚未整合</text>
+          <text x="230" y="532" text-anchor="middle" class="sub">ashare_data.py／tw_realtime.py</text>
+        </g>
+
+        <!-- 4b 重型 -->
+        <g class="node">
+          <rect x="550" y="322" width="200" height="54" rx="8"></rect>
+          <text x="650" y="345" text-anchor="middle" class="title">重型執行</text>
+          <text x="650" y="362" text-anchor="middle" class="sub">Team Lead 調度多 Agent，四大師視角並行</text>
+        </g>
+        <line x1="650" y1="376" x2="650" y2="410" class="flow" marker-end="url(#arrow)"></line>
+
+        <!-- 5b websearch -->
+        <g class="node">
+          <rect x="550" y="410" width="200" height="54" rx="8"></rect>
+          <text x="650" y="433" text-anchor="middle" class="title">WebSearch ＋ tools/*.py</text>
+          <text x="650" y="450" text-anchor="middle" class="sub">交叉質證後產出研報</text>
+        </g>
+        <line x1="650" y1="464" x2="650" y2="494" class="flow dashed" marker-end="url(#arrow-warn)"></line>
+
+        <!-- gate -->
+        <g class="node warn">
+          <rect x="550" y="494" width="200" height="54" rx="8"></rect>
+          <text x="650" y="516" text-anchor="middle" class="title">.claude/settings.local.json</text>
+          <text x="650" y="532" text-anchor="middle" class="sub">未白名單 WebSearch 會靜默退化</text>
+        </g>
+
+        <!-- converge -->
+        <line x1="230" y1="546" x2="230" y2="570" class="flow"></line>
+        <line x1="230" y1="570" x2="400" y2="596" class="flow" marker-end="url(#arrow)"></line>
+        <line x1="650" y1="548" x2="650" y2="570" class="flow"></line>
+        <line x1="650" y1="570" x2="520" y2="596" class="flow" marker-end="url(#arrow)"></line>
+
+        <!-- 輸出 -->
+        <g class="node">
+          <rect x="310" y="596" width="300" height="56" rx="8"></rect>
+          <text x="460" y="620" text-anchor="middle" class="title">輸出 → reports/andy1/{標的}/…</text>
+          <text x="460" y="637" text-anchor="middle" class="sub">CLAUDE.md 規定的統一存放路徑</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      圖 1：一次提問從輸入到落地成報告的完整路徑。虛線代表尚未串接或有條件限制的環節，
+      不是正常運作下必經的步驟。
+    </figcaption>
+  </figure>
+
+  <ul class="callouts">
+    <li>
+      <b>customization.md 不是資料流的一個「站」，是每個 skill 自己開頭引用的規則。</b>
+      不是提問先跑完 skill、最後才套用客製化；市場限定、台股指標、明確結論這些規則
+      在 skill 一啟動就已經生效，圖上用虛線標籤「開頭引用」表示這是附加關係，不是先後順序。
+    </li>
+    <li class="warn-item">
+      <b>重型路徑有一個容易忽略的失效點。</b>
+      Team Lead 調度多 Agent 做交叉質證前，會檢查
+      <code>.claude/settings.local.json</code> 有沒有把 WebSearch 列入白名單；
+      沒有的話後台 Agent 會被靜默攔截，退化成沒有外部資訊佐證的「偽研究」，
+      過程中不會跳出任何錯誤訊息。
+    </li>
+    <li>
+      <b>不是所有 tools/ 底下的工具都已經接上系統。</b>
+      <code>ashare_data.py</code>、<code>tw_realtime.py</code> 目前沒有被任何一份
+      skill 文件引用，等於是遊離在資料流之外的獨立工具，還沒有真正整合進來。
+    </li>
+  </ul>
+
+  <h2><span class="num">02</span>建置期：規章怎麼分發給兩種 CLI</h2>
+  <p class="section-note">
+    <code>skills/*.md</code> 是唯一的原始檔案，Claude Code 與 Codex 各自吃到的檔案
+    是從它同步／生成出來的，這一段跟上面的執行期資料流是分開的兩件事。
+  </p>
+
+  <figure>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 900 232" role="img" aria-label="skills 目錄下的原始規章檔透過 sync_skills.py 同步給 Claude Code 使用的 commands 目錄，另外透過 sync-codex-skills.py 逐字生成給 Codex 使用的 codex-skills 目錄，兩條路徑都在建置期發生，不在使用者提問的執行路徑上">
+        <!-- source -->
+        <g class="node">
+          <rect x="20" y="86" width="190" height="60" rx="8"></rect>
+          <text x="115" y="110" text-anchor="middle" class="title">skills/*.md</text>
+          <text x="115" y="127" text-anchor="middle" class="sub">唯一原始碼，22 個規章檔</text>
+        </g>
+
+        <line x1="210" y1="105" x2="280" y2="60" class="flow dashed" marker-end="url(#arrow)"></line>
+        <line x1="210" y1="128" x2="280" y2="175" class="flow dashed" marker-end="url(#arrow)"></line>
+
+        <!-- row1: claude code -->
+        <g class="node">
+          <rect x="280" y="30" width="200" height="56" rx="8"></rect>
+          <text x="380" y="53" text-anchor="middle" class="title">tools/sync_skills.py</text>
+          <text x="380" y="70" text-anchor="middle" class="sub">同步腳本</text>
+        </g>
+        <line x1="480" y1="58" x2="560" y2="58" class="flow dashed" marker-end="url(#arrow-accent)"></line>
+        <g class="node tag">
+          <rect x="560" y="30" width="230" height="56" rx="8"></rect>
+          <text x="675" y="53" text-anchor="middle" class="title">~/.claude/commands/</text>
+          <text x="675" y="70" text-anchor="middle" class="sub">Claude Code 讀取</text>
+        </g>
+
+        <!-- row2: codex -->
+        <g class="node">
+          <rect x="280" y="146" width="220" height="56" rx="8"></rect>
+          <text x="390" y="169" text-anchor="middle" class="title">scripts/sync-codex-skills.py</text>
+          <text x="390" y="186" text-anchor="middle" class="sub">同步腳本</text>
+        </g>
+        <line x1="500" y1="174" x2="570" y2="174" class="flow dashed" marker-end="url(#arrow-accent)"></line>
+        <g class="node tag">
+          <rect x="570" y="146" width="230" height="56" rx="8"></rect>
+          <text x="685" y="169" text-anchor="middle" class="title">codex-skills/*/SKILL.md</text>
+          <text x="685" y="186" text-anchor="middle" class="sub">Codex 讀取，逐字生成</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      圖 2：兩條同步路徑供不同 CLI 工具使用，內容逐字相同、只是把 Claude 專屬能力
+      （Task／Agent／WebSearch）轉譯成 Codex 對應的寫法。改規則永遠只改
+      <code>skills/*.md</code> 這一份原始檔。
+    </figcaption>
+  </figure>
+
+  <h2><span class="num">03</span>檔案對照表</h2>
+  <p class="section-note">開會核對程式碼時可直接對照，路徑皆相對於 <code>AI Berkshire/</code>。</p>
+  <table>
+    <thead>
+      <tr><th>角色</th><th>路徑</th><th>作用</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>路由器</td><td class="path"><code>skills/ask.md</code></td><td>解析提問、依路由表選 skill、判斷重型／輕型路徑</td></tr>
+      <tr><td>客製化規則</td><td class="path"><code>skills/customization.md</code></td><td>市場限定、台股指標、明確買賣結論、白話重點</td></tr>
+      <tr><td>研究方法（原始）</td><td class="path"><code>skills/*.md</code></td><td>22 份 skill 文件，唯一原始碼</td></tr>
+      <tr><td>研究方法（Codex 用）</td><td class="path"><code>codex-skills/*/SKILL.md</code></td><td>由 skills/*.md 自動生成，逐字相同</td></tr>
+      <tr><td>Claude Code 同步</td><td class="path"><code>tools/sync_skills.py</code></td><td>把 skills/*.md 同步到 ~/.claude/commands/</td></tr>
+      <tr><td>Codex 同步</td><td class="path"><code>scripts/sync-codex-skills.py</code></td><td>把 skills/*.md 生成為 codex-skills/</td></tr>
+      <tr><td>資料工具</td><td class="path"><code>tools/twstock_data.py</code></td><td>台股行情／估值／財務／月營收／股利／代號查詢，20 個 skill 引用</td></tr>
+      <tr><td>準出抽檢</td><td class="path"><code>tools/report_audit.py</code></td><td>報告寫完後的抽檢工具，7 個 skill 引用</td></tr>
+      <tr><td>權限白名單</td><td class="path"><code>.claude/settings.local.json</code></td><td>重型路徑呼叫 WebSearch 前必須列入白名單</td></tr>
+      <tr><td>輸出規範</td><td class="path"><code>CLAUDE.md</code>（第 17–38 行）</td><td>規定本人報告一律存 reports/andy1/</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    依 2026-08-14 當下的實際程式碼繪製；後續若程式碼調整，此圖需要同步更新才會繼續準確。
+  </footer>
+</main>
