@@ -1,0 +1,275 @@
+<title>候選框架研究</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-2: #efece3;
+    --ink: #221f19;
+    --ink-dim: #6b6558;
+    --line: #d9d2c1;
+    --accent: #2f6f62;
+    --accent-ink: #1f4d43;
+    --accent-soft: #e4efe9;
+    --warn: #9a5b28;
+    --warn-soft: #f3e6d7;
+    --code-bg: #efece1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16140f;
+      --surface: #1f1c15;
+      --surface-2: #262219;
+      --ink: #ece7da;
+      --ink-dim: #a9a190;
+      --line: #3c362a;
+      --accent: #5fb39d;
+      --accent-ink: #bfe8db;
+      --accent-soft: #223a33;
+      --warn: #d99a5b;
+      --warn-soft: #3a2c1c;
+      --code-bg: #262219;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16140f;
+    --surface: #1f1c15;
+    --surface-2: #262219;
+    --ink: #ece7da;
+    --ink-dim: #a9a190;
+    --line: #3c362a;
+    --accent: #5fb39d;
+    --accent-ink: #bfe8db;
+    --accent-soft: #223a33;
+    --warn: #d99a5b;
+    --warn-soft: #3a2c1c;
+    --code-bg: #262219;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+    line-height: 1.75;
+    padding: 56px 24px 80px;
+  }
+  main { max-width: 920px; margin: 0 auto; }
+
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-dim);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 6px;
+  }
+  .subtitle {
+    font-size: 16px;
+    color: var(--ink-dim);
+    max-width: 66ch;
+    margin: 0 0 40px;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 48px 0 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-note {
+    font-size: 14px;
+    color: var(--ink-dim);
+    margin: 0 0 20px;
+    max-width: 70ch;
+  }
+
+  p { margin: 0 0 14px; max-width: 70ch; }
+  code {
+    font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+
+  a { color: var(--accent-ink); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+  a:hover, a:focus-visible { border-bottom-style: solid; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+  .cat-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 100px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+  .cat-tag.cat-model { background: var(--warn-soft); color: var(--warn); }
+  .cat-tag.cat-data { background: var(--surface-2); color: var(--ink-dim); }
+  .cat-tag.cat-unknown { background: var(--surface-2); color: var(--ink-dim); border: 1px dashed var(--line); }
+
+  .cards { display: grid; gap: 14px; margin-top: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card.flag { border-color: var(--warn); border-style: dashed; }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .card-name { font-size: 16px; font-weight: 700; }
+  .card-repo { font-size: 12.5px; margin: 0 0 10px; }
+  .card-row { font-size: 13.5px; margin: 0 0 6px; }
+  .card-row b {
+    font-weight: 600;
+    color: var(--ink-dim);
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    display: inline-block;
+    width: 64px;
+    vertical-align: top;
+  }
+  .card-row span { display: inline-block; max-width: calc(100% - 68px); }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-dim);
+  }
+</style>
+
+<main>
+  <div class="eyebrow">金融 AI 框架調查 · 教授指定清單</div>
+  <h1>候選框架研究</h1>
+  <p class="subtitle">
+    指導教授 2026-08-14 來信指定 11 個金融 AI／量化交易開源框架，要求
+    「研究不同框架，把框架配合之程式碼、論文，整個仔細畫出來，開會時準備程式碼、論文」。
+    以下逐一查證官方 Repo、對應論文與程式碼骨架，連結均為 2026-08 查證通過的真實來源，
+    查無資料的欄位如實標註，不用猜測填充。
+  </p>
+
+  <h2>Agent 決策／研究框架</h2>
+  <p class="section-note">用 LLM Agent 分工、辯論或自動化研發流程做投資決策或研究的框架。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><span class="card-name">TradingAgents</span><span class="cat-tag">Agent 決策</span></div>
+      <p class="card-repo"><a href="https://github.com/TauricResearch/TradingAgents" target="_blank" rel="noopener">github.com/TauricResearch/TradingAgents</a></p>
+      <p class="card-row"><b>論文</b><span>《TradingAgents: Multi-Agents LLM Financial Trading Framework》，<a href="https://arxiv.org/abs/2412.20138" target="_blank" rel="noopener">arXiv:2412.20138</a></span></p>
+      <p class="card-row"><b>骨架</b><span><code>tradingagents/</code>（Agent 本體）＋<code>cli/</code>＋<code>scripts/</code>，以 LangGraph 建構狀態圖驅動多角色協作</span></p>
+      <p class="card-row"><b>方法</b><span>基本面／情緒／技術分析師 → 牛熊研究員結構化辯論 → 交易員 → 風控／投組經理，多 Agent 分工決策</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-name">tradingagents-astock</span><span class="cat-tag">Agent 決策</span></div>
+      <p class="card-repo"><a href="https://github.com/simonlin1212/tradingagents-astock" target="_blank" rel="noopener">github.com/simonlin1212/tradingagents-astock</a>　（TradingAgents 的 A 股在地化 fork）</p>
+      <p class="card-row"><b>論文</b><span>無獨立論文，README 引用 TradingAgents 原論文（arXiv:2412.20138）</span></p>
+      <p class="card-row"><b>骨架</b><span>延續原版結構，角色由 4 個擴充為 7 個（新增政策／游資／解禁面），<code>dataflows/</code> 改接東財／新浪等 A 股數據源，另加 <code>web/</code> Streamlit 介面</span></p>
+      <p class="card-row"><b>方法</b><span>同源架構換上 A 股數據源與 T+1／漲跌停等交易規則、輸出中文報告</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-name">AI-Trader</span><span class="cat-tag">Agent 決策</span></div>
+      <p class="card-repo"><a href="https://github.com/HKUDS/AI-Trader" target="_blank" rel="noopener">github.com/HKUDS/AI-Trader</a></p>
+      <p class="card-row"><b>論文</b><span>查無正式學術論文，2026 年新上線的開源產品</span></p>
+      <p class="card-row"><b>骨架</b><span><code>skills/</code>（Agent 技能定義）＋<code>service/</code>（FastAPI＋React）＋<code>docs/</code></span></p>
+      <p class="card-row"><b>方法</b><span>讓多個外部 AI Agent（Claude Code、Codex 等）連線協作、發布交易訊號並互相辯論的「Agent 原生」交易社群平台</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-name">RD-Agent</span><span class="cat-tag">Agent 決策</span></div>
+      <p class="card-repo"><a href="https://github.com/microsoft/RD-Agent" target="_blank" rel="noopener">github.com/microsoft/RD-Agent</a>　（Microsoft）</p>
+      <p class="card-row"><b>論文</b><span>《R&amp;D-Agent: Automating Data-Driven AI Solution Building》，<a href="https://arxiv.org/abs/2505.14738" target="_blank" rel="noopener">arXiv:2505.14738</a>；量化延伸《R&amp;D-Agent-Quant》<a href="https://arxiv.org/abs/2505.15155" target="_blank" rel="noopener">arXiv:2505.15155</a></span></p>
+      <p class="card-row"><b>骨架</b><span><code>rdagent/</code>（核心）＋<code>web/</code>（Streamlit 視覺化）</span></p>
+      <p class="card-row"><b>方法</b><span>Researcher（提出假說）＋Developer（實作驗證）雙 Agent 迴圈自動化研發，量化場景下即因子挖掘＋模型協同優化，並作為 Qlib 的自動化研發引擎</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-name">FinMem</span><span class="cat-tag">Agent 決策</span></div>
+      <p class="card-repo"><a href="https://github.com/pipiku915/finmem-llm-stocktrading" target="_blank" rel="noopener">github.com/pipiku915/finmem-llm-stocktrading</a></p>
+      <p class="card-row"><b>論文</b><span>《FinMem: A Performance-Enhanced LLM Trading Agent with Layered Memory and Character Design》，<a href="https://arxiv.org/abs/2311.13743" target="_blank" rel="noopener">arXiv:2311.13743</a>，另獲 AAAI／ICLR Workshop 收錄</span></p>
+      <p class="card-row"><b>骨架</b><span>核心邏輯在 <code>puppy/</code>＋<code>config/</code>＋<code>data-pipeline/</code></span></p>
+      <p class="card-row"><b>方法</b><span>Profiling（人設）＋分層記憶（Layered Memory）＋決策三模組，單一 Agent 模擬人類交易員的認知結構</span></p>
+    </div>
+    <div class="card flag">
+      <div class="card-head"><span class="card-name">AgentQuant</span><span class="cat-tag cat-unknown">待確認</span></div>
+      <p class="card-repo">教授連結 <code>samm3141/AgentQuant</code> 經多次查證為 <b>404</b>，該 GitHub 帳號不存在</p>
+      <p class="card-row"><b>論文</b><span>無法查證（連結失效）</span></p>
+      <p class="card-row"><b>骨架</b><span>無法查證</span></p>
+      <p class="card-row"><b>方法</b><span>市面上另有兩個不同作者的同名專案 <a href="https://github.com/nlpquant/AgentQuant" target="_blank" rel="noopener">nlpquant/AgentQuant</a>、<a href="https://github.com/OnePunchMonk/AgentQuant" target="_blank" rel="noopener">OnePunchMonk/AgentQuant</a>，但無法確認是否為教授原意所指，需當面跟教授核對正確連結</span></p>
+    </div>
+  </div>
+
+  <h2>量化／回測引擎</h2>
+  <p class="section-note">強化學習或系統化選股／執行的量化交易函式庫，附完整回測評估。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><span class="card-name">FinRL</span><span class="cat-tag">量化回測</span></div>
+      <p class="card-repo"><a href="https://github.com/AI4Finance-Foundation/FinRL" target="_blank" rel="noopener">github.com/AI4Finance-Foundation/FinRL</a></p>
+      <p class="card-row"><b>論文</b><span>《FinRL: A Deep Reinforcement Learning Library for Automated Stock Trading》，Deep RL Workshop @ NeurIPS 2020，<a href="https://arxiv.org/abs/2011.09607" target="_blank" rel="noopener">arXiv:2011.09607</a></span></p>
+      <p class="card-row"><b>骨架</b><span>三層架構：<code>finrl/meta/</code>（市場環境）＋<code>finrl/agents/</code>（整合 ElegantRL／RLlib／SB3）＋<code>finrl/applications/</code></span></p>
+      <p class="card-row"><b>方法</b><span>市場環境＋DRL 演算法（PPO/DDPG/SAC/A2C/TD3）＋應用場景三層架構，走 train-test-trade 全流程</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-name">TradeMaster</span><span class="cat-tag">量化回測</span></div>
+      <p class="card-repo"><a href="https://github.com/TradeMaster-NTU/TradeMaster" target="_blank" rel="noopener">github.com/TradeMaster-NTU/TradeMaster</a></p>
+      <p class="card-row"><b>論文</b><span>《TradeMaster: A Holistic Quantitative Trading Platform》，NeurIPS 2023 Datasets and Benchmarks Track</span></p>
+      <p class="card-row"><b>骨架</b><span><code>trademaster/</code>（agents／datasets／environments／evaluation）＋<code>configs/</code> 設定驅動實驗</span></p>
+      <p class="card-row"><b>方法</b><span>整合 13＋ 種強化學習演算法、6 大量化任務場景（算法交易／高頻交易／訂單執行／投組管理）與標準化評測基準</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-name">Qlib</span><span class="cat-tag">量化回測</span></div>
+      <p class="card-repo"><a href="https://github.com/microsoft/qlib" target="_blank" rel="noopener">github.com/microsoft/qlib</a>　（Microsoft）</p>
+      <p class="card-row"><b>論文</b><span>《Qlib: An AI-oriented Quantitative Investment Platform》，<a href="https://arxiv.org/abs/2009.11189" target="_blank" rel="noopener">arXiv:2009.11189</a>（2020）</span></p>
+      <p class="card-row"><b>骨架</b><span><code>qlib/</code>（核心）＋<code>examples/</code>（對應論文 benchmark 流程）</span></p>
+      <p class="card-row"><b>方法</b><span>涵蓋監督學習選股因子、市場動態建模、強化學習投組優化三種範式，近期已整合 RD-Agent 做自動化研發引擎</span></p>
+    </div>
+  </div>
+
+  <h2>基礎模型微調</h2>
+  <p class="section-note">直接微調開源 LLM 成金融領域專用模型的框架。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><span class="card-name">FinGPT</span><span class="cat-tag cat-model">基礎模型</span></div>
+      <p class="card-repo"><a href="https://github.com/AI4Finance-Foundation/FinGPT" target="_blank" rel="noopener">github.com/AI4Finance-Foundation/FinGPT</a></p>
+      <p class="card-row"><b>論文</b><span>《FinGPT: Open-Source Financial Large Language Models》，FinLLM Workshop @ IJCAI 2023，<a href="https://arxiv.org/abs/2306.06031" target="_blank" rel="noopener">arXiv:2306.06031</a>（系列尚有情緒分析、Benchmark 等衍生論文）</span></p>
+      <p class="card-row"><b>骨架</b><span><code>fingpt/</code>（微調與資料 pipeline），姊妹倉庫 FinNLP 負責資料蒐集</span></p>
+      <p class="card-row"><b>方法</b><span>基於開源 LLM（Llama-2、ChatGLM2 等）＋ LoRA 輕量化微調，強調低成本（&lt;$300）快速迭代</span></p>
+    </div>
+  </div>
+
+  <h2>資料基礎設施</h2>
+  <p class="section-note">整合多來源金融數據的開源工具，不是 AI／ML 方法框架。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><span class="card-name">OpenBB</span><span class="cat-tag cat-data">資料基礎設施</span></div>
+      <p class="card-repo"><a href="https://github.com/OpenBB-finance/OpenBB" target="_blank" rel="noopener">github.com/OpenBB-finance/OpenBB</a>　（教授原連結 OpenBBTerminal 已導向此新版倉庫）</p>
+      <p class="card-row"><b>論文</b><span>查無正式學術論文，工程型開源工具</span></p>
+      <p class="card-row"><b>骨架</b><span><code>openbb_platform/</code>（整合層）＋<code>cli/</code>＋<code>desktop/</code></span></p>
+      <p class="card-row"><b>方法</b><span>統一封裝股票／選項／加密貨幣／總經多來源 API，近期加入 MCP Server 支援供 LLM 調用</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-name">AkShare</span><span class="cat-tag cat-data">資料基礎設施</span></div>
+      <p class="card-repo"><a href="https://github.com/akfamily/akshare" target="_blank" rel="noopener">github.com/akfamily/akshare</a>　（教授原連結 akshare/akshare 已遷移至此組織）</p>
+      <p class="card-row"><b>論文</b><span>查無正式學術論文，官方僅提供 GitHub citation 格式</span></p>
+      <p class="card-row"><b>骨架</b><span>核心集中在單一 <code>akshare/</code> 套件，無 agents／backtest 等分層</span></p>
+      <p class="card-row"><b>方法</b><span>封裝東方財富、新浪財經等多來源公開數據，供下游研究／回測使用</span></p>
+    </div>
+  </div>
+
+  <footer>
+    2026-08-15 依教授 2026-08-14 來信指定清單查證，連結與論文出處均為當下查證通過的真實來源；後續框架版本更新，此頁需要同步核對才會繼續準確。
+  </footer>
+</main>
