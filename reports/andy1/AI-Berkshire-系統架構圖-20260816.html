@@ -1,0 +1,311 @@
+<title>AI Berkshire 系統架構圖</title>
+<style>
+:root{
+  --bg:#faf8f4;
+  --surface:#ffffff;
+  --text:#1c1a17;
+  --text-dim:#5b564c;
+  --border:#c9c2b4;
+  --rule:#3a352c;
+  --code-bg:#f0ece2;
+
+  --c1-fill:#eceef2; --c1-stroke:#5b6472;
+  --c2-fill:#e8e1f7; --c2-stroke:#6a54a8;
+  --c3-fill:#fbe9d3; --c3-stroke:#c07f28;
+  --c4a-fill:#d7f0ea; --c4a-stroke:#237e70;
+  --c4b-fill:#dcebfa; --c4b-stroke:#33689e;
+  --c5-fill:#faf0c2; --c5-stroke:#a9871e;
+  --c6-fill:#e1efd9; --c6-stroke:#4c7f3f;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17140f;
+    --surface:#211c15;
+    --text:#eee8dc;
+    --text-dim:#b3a996;
+    --border:#4a4234;
+    --rule:#c9c2b4;
+    --code-bg:#2a2419;
+
+    --c1-fill:#2b3038; --c1-stroke:#9aa5b5;
+    --c2-fill:#332b4a; --c2-stroke:#b3a0e6;
+    --c3-fill:#463218; --c3-stroke:#e0a95a;
+    --c4a-fill:#163a33; --c4a-stroke:#5ecab5;
+    --c4b-fill:#182f45; --c4b-stroke:#7cb3e8;
+    --c5-fill:#3d3311; --c5-stroke:#e0c257;
+    --c6-fill:#213b19; --c6-stroke:#8fc97e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17140f;
+  --surface:#211c15;
+  --text:#eee8dc;
+  --text-dim:#b3a996;
+  --border:#4a4234;
+  --rule:#c9c2b4;
+  --code-bg:#2a2419;
+
+  --c1-fill:#2b3038; --c1-stroke:#9aa5b5;
+  --c2-fill:#332b4a; --c2-stroke:#b3a0e6;
+  --c3-fill:#463218; --c3-stroke:#e0a95a;
+  --c4a-fill:#163a33; --c4a-stroke:#5ecab5;
+  --c4b-fill:#182f45; --c4b-stroke:#7cb3e8;
+  --c5-fill:#3d3311; --c5-stroke:#e0c257;
+  --c6-fill:#213b19; --c6-stroke:#8fc97e;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  line-height:1.7;
+  padding:40px 24px 80px;
+}
+.page{max-width:1180px;margin:0 auto}
+
+h1{
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  font-size:1.9rem;
+  font-weight:700;
+  text-align:center;
+  margin:0 0 6px;
+  letter-spacing:.04em;
+}
+.subtitle{
+  text-align:center;
+  color:var(--text-dim);
+  font-size:.92rem;
+  margin:0 0 28px;
+}
+.rule{border:none;border-top:2px solid var(--rule);margin:0 0 22px}
+
+p.lead{
+  font-size:.98rem;
+  color:var(--text);
+  max-width:980px;
+  margin:0 auto 30px;
+}
+code{
+  font-family:"Cascadia Code","Consolas",monospace;
+  background:var(--code-bg);
+  padding:.08em .35em;
+  border-radius:3px;
+  font-size:.9em;
+}
+
+figure{margin:0 0 36px}
+.diagram-scroll{overflow-x:auto}
+svg{display:block;margin:0 auto;max-width:100%;height:auto;min-width:760px}
+figcaption{
+  text-align:center;
+  font-size:.85rem;
+  color:var(--text-dim);
+  margin-top:10px;
+}
+
+.box-title{font-weight:700}
+.box-sub{fill:var(--text-dim)}
+.arrow-label{fill:var(--text-dim)}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.86rem;
+  background:var(--surface);
+}
+caption{
+  caption-side:top;
+  text-align:left;
+  font-family:"Noto Serif TC","Songti TC",serif;
+  font-weight:700;
+  font-size:1.05rem;
+  margin-bottom:10px;
+}
+th,td{
+  border:1px solid var(--border);
+  padding:10px 12px;
+  text-align:left;
+  vertical-align:top;
+}
+th{
+  background:var(--code-bg);
+  font-weight:700;
+  white-space:nowrap;
+}
+td:nth-child(1){font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:color-mix(in srgb, var(--surface) 92%, var(--text) 3%)}
+
+.table-scroll{overflow-x:auto}
+</style>
+
+<div class="page">
+  <h1>系統架構圖</h1>
+  <p class="subtitle">AI Berkshire — 自然語言提問到結構化投研報告的執行流程</p>
+  <hr class="rule">
+
+  <p class="lead">
+    AI Berkshire 是建立在 Claude Code 之上的價值投資研究 skill 合集，核心入口是
+    <code>/ask</code> 自然語言路由器：使用者不需要記住 22 個 skill 各自的指令與參數，
+    直接用口語提問（例如「國巨最近怎麼樣，是不是可買」），由 <code>/ask</code>
+    解析意圖、疊加市場與結論格式的客製化規則後，依 skill 本身的設計分流到
+    「多 Agent 視角並行」或「直連工具」兩條路徑，最終收斂為結構化報告與對話中的明確買賣結論。
+  </p>
+
+  <figure>
+    <div class="diagram-scroll">
+    <svg viewBox="0 0 1500 620" role="img" aria-label="流程圖：使用者輸入經 /ask 路由器解析意圖，疊加客製化規則後，依 skill 設計分流為重型多 Agent 視角並行或輕型直連工具兩條路徑，兩者皆匯入工具與數據層取得結構化數據，最終產出報告與明確結論">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <g stroke="currentColor" fill="none" marker-end="url(#arrow)" opacity="0.85">
+        <line x1="192" y1="315" x2="228" y2="315"/>
+        <line x1="422" y1="315" x2="458" y2="315"/>
+        <line x1="652" y1="315" x2="698" y2="315"/>
+      </g>
+      <g font-size="11" text-anchor="middle" class="arrow-label">
+        <text x="210" y="305">提問文字</text>
+        <text x="440" y="305">路由結果</text>
+        <text x="675" y="305">執行參數</text>
+      </g>
+
+      <g stroke="currentColor" fill="none" opacity="0.85">
+        <polyline points="700,315 715,315 715,225 728,225" marker-end="url(#arrow)"/>
+        <polyline points="700,315 715,315 715,425 728,425" marker-end="url(#arrow)"/>
+        <polyline points="952,225 968,225 968,315 982,315" marker-end="url(#arrow)"/>
+        <polyline points="952,425 968,425 968,315 982,315" marker-end="url(#arrow)"/>
+      </g>
+
+      <g stroke="currentColor" fill="none" marker-end="url(#arrow)" opacity="0.85">
+        <line x1="985" y1="315" x2="1018" y2="315"/>
+        <line x1="1212" y1="315" x2="1248" y2="315"/>
+      </g>
+      <g font-size="11" text-anchor="middle" class="arrow-label">
+        <text x="1000" y="305">研究/檢核結果</text>
+        <text x="1230" y="305">結構化數據</text>
+      </g>
+
+      <!-- col1 使用者輸入 -->
+      <rect x="20" y="250" width="172" height="130" rx="6" fill="var(--c1-fill)" stroke="var(--c1-stroke)" stroke-width="1.6"/>
+      <text x="106" y="290" text-anchor="middle" font-size="14" class="box-title">使用者輸入</text>
+      <text x="106" y="315" text-anchor="middle" font-size="11" class="box-sub">自然語言提問</text>
+      <text x="106" y="332" text-anchor="middle" font-size="11" class="box-sub">或既有斜線指令</text>
+
+      <!-- col2 /ask 路由器 -->
+      <rect x="228" y="250" width="194" height="130" rx="6" fill="var(--c2-fill)" stroke="var(--c2-stroke)" stroke-width="1.6"/>
+      <text x="325" y="285" text-anchor="middle" font-size="14" class="box-title">/ask 路由器</text>
+      <text x="325" y="303" text-anchor="middle" font-size="10.5" class="box-sub">(skills/ask.md)</text>
+      <text x="325" y="323" text-anchor="middle" font-size="11" class="box-sub">意圖解析／skill 路由</text>
+      <text x="325" y="340" text-anchor="middle" font-size="11" class="box-sub">重型／輕型分流判斷</text>
+
+      <!-- col3 客製化疊加層 -->
+      <rect x="458" y="250" width="194" height="130" rx="6" fill="var(--c3-fill)" stroke="var(--c3-stroke)" stroke-width="1.6"/>
+      <text x="555" y="285" text-anchor="middle" font-size="14" class="box-title">客製化疊加層</text>
+      <text x="555" y="303" text-anchor="middle" font-size="10.5" class="box-sub">(skills/customization.md)</text>
+      <text x="555" y="323" text-anchor="middle" font-size="11" class="box-sub">市場限定關鍵字</text>
+      <text x="555" y="340" text-anchor="middle" font-size="11" class="box-sub">明確結論格式</text>
+
+      <!-- fork outer -->
+      <rect x="698" y="90" width="256" height="450" rx="8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.6"/>
+      <text x="826" y="112" text-anchor="middle" font-size="12.5" font-weight="700" opacity="0.75">Skill 執行層（依 skill 設計分流）</text>
+
+      <rect x="728" y="150" width="224" height="150" rx="6" fill="var(--c4a-fill)" stroke="var(--c4a-stroke)" stroke-width="1.6"/>
+      <text x="840" y="182" text-anchor="middle" font-size="13.5" class="box-title">重型：多 Agent 並行</text>
+      <text x="840" y="202" text-anchor="middle" font-size="11" class="box-sub">Team Lead 調度</text>
+      <text x="840" y="219" text-anchor="middle" font-size="11" class="box-sub">四大師視角交叉質證</text>
+      <text x="840" y="236" text-anchor="middle" font-size="10.5" class="box-sub">investment-team／earnings-team 等</text>
+      <text x="840" y="270" text-anchor="middle" font-size="10.5" class="box-sub">(圖：4 Agent 獨立研究 → 綜合研判)</text>
+
+      <rect x="728" y="350" width="224" height="150" rx="6" fill="var(--c4b-fill)" stroke="var(--c4b-stroke)" stroke-width="1.6"/>
+      <text x="840" y="382" text-anchor="middle" font-size="13.5" class="box-title">輕型：直連工具</text>
+      <text x="840" y="402" text-anchor="middle" font-size="11" class="box-sub">依 skill 自身判斷框架</text>
+      <text x="840" y="419" text-anchor="middle" font-size="11" class="box-sub">（如六關檢核）</text>
+      <text x="840" y="436" text-anchor="middle" font-size="10.5" class="box-sub">investment-checklist／thesis-tracker 等</text>
+      <text x="840" y="470" text-anchor="middle" font-size="10.5" class="box-sub">(可按標的切 Agent 加速取數)</text>
+
+      <!-- col5 工具與數據層 -->
+      <rect x="1018" y="250" width="194" height="130" rx="6" fill="var(--c5-fill)" stroke="var(--c5-stroke)" stroke-width="1.6"/>
+      <text x="1115" y="282" text-anchor="middle" font-size="13.5" class="box-title">工具與數據層</text>
+      <text x="1115" y="302" text-anchor="middle" font-size="10.5" class="box-sub">twstock_data.py (FinMind)</text>
+      <text x="1115" y="318" text-anchor="middle" font-size="10.5" class="box-sub">financial_rigor.py (精算)</text>
+      <text x="1115" y="334" text-anchor="middle" font-size="10.5" class="box-sub">WebSearch／WebFetch</text>
+
+      <!-- col6 報告產出層 -->
+      <rect x="1248" y="250" width="232" height="130" rx="6" fill="var(--c6-fill)" stroke="var(--c6-stroke)" stroke-width="1.6"/>
+      <text x="1364" y="282" text-anchor="middle" font-size="13.5" class="box-title">報告產出層</text>
+      <text x="1364" y="302" text-anchor="middle" font-size="10.5" class="box-sub">reports/andy1/*.md</text>
+      <text x="1364" y="318" text-anchor="middle" font-size="10.5" class="box-sub">白話摘要＋明確結論</text>
+      <text x="1364" y="334" text-anchor="middle" font-size="10.5" class="box-sub">（買入／持有四檔判斷）</text>
+    </svg>
+    </div>
+    <figcaption>
+      圖：<code>/ask</code> 解析使用者提問後，依 skill 設計分流為「重型：多 Agent 視角並行」或「輕型：直連工具」，
+      兩條路徑都匯入工具與數據層取得結構化數據，最終收斂為報告與明確結論。
+    </figcaption>
+  </figure>
+
+  <div class="table-scroll">
+  <table>
+    <caption>表：各模組的結構、輸入、輸出與功能</caption>
+    <thead>
+      <tr><th>模組</th><th>結構</th><th>輸入</th><th>輸出</th><th>功能</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>使用者輸入</td>
+        <td>純文字輸入，可為自然語言問句，或既有 22 個 skill 的斜線指令（如 <code>/investment-checklist</code>）。</td>
+        <td>使用者鍵入的投研提問（<code>$ARGUMENTS</code>）。</td>
+        <td>原始問句字串，交給下一層判斷是否需要路由。</td>
+        <td>作為整條流程的入口，不限制提問格式，允許口語化提問。</td>
+      </tr>
+      <tr>
+        <td>/ask 路由器<br><code>skills/ask.md</code></td>
+        <td>三步驟：①解析標的／市場／產出型態 ②依路由對照表選定一或多個既有 skill ③判斷該 skill 屬於重型或輕型路徑。skill 定義本體是 <code>skills/*.md</code>，經 <code>tools/sync_skills.py</code> 同步到 <code>~/.claude/commands/</code> 後才會生效。</td>
+        <td>原始問句字串。</td>
+        <td>已選定的 skill 清單、市場限定標籤（如「台股」）、產出型態標籤（如「買入判斷」）。</td>
+        <td>把口語提問轉成明確可執行的 skill 呼叫計畫，使用者不需記住每個 skill 各自的指令與參數格式。</td>
+      </tr>
+      <tr>
+        <td>客製化疊加層<br><code>skills/customization.md</code></td>
+        <td>規則對照表：市場關鍵字、產出型態關鍵字、明確結論四選一格式。全部 skill 共用同一份規範，優先於各 skill 自身的舊規定。</td>
+        <td>/ask 路由器輸出的 skill 清單與標籤（或使用者直接打斜線指令時的參數）。</td>
+        <td>疊加規則後的執行參數：資料源鎖定（如台股限定用 FinMind）與結論格式要求。</td>
+        <td>讓所有 skill 統一套用同一套規則，避免各自為政、避免結論模稜兩可。</td>
+      </tr>
+      <tr>
+        <td>Skill 執行層－重型<br>（多 Agent 視角並行）</td>
+        <td>Team Lead 調度 4 個背景 Agent，依「四大師視角」切分（巴菲特／芒格／段永平／李錄），各自獨立搜索、獨立下判斷，允許結論互相衝突。</td>
+        <td>標的、市場、客製化執行參數。</td>
+        <td>4 份獨立視角分析＋Team Lead 綜合研判（含分歧點）。</td>
+        <td>讓四個視角互相交叉質證，分歧點即為投資風險所在。適用 <code>investment-team</code>、<code>earnings-team</code>、<code>industry-research</code> 等需要深度研究的 skill。</td>
+      </tr>
+      <tr>
+        <td>Skill 執行層－輕型<br>（直連工具）</td>
+        <td>不經多視角研究，依各 skill 自身的判斷框架（如 <code>investment-checklist</code> 的六關檢核）直接調用工具層；分析多家公司時仍可按標的切分 Agent 加速取數，但屬於工具層加速，非視角層並行。</td>
+        <td>標的、市場、客製化執行參數。</td>
+        <td>檢核結果、財報解讀、論文追蹤更新等結構化判斷。</td>
+        <td>用於速度優先、不需要多視角辯證的場景。適用 <code>investment-checklist</code>、<code>quality-screen</code>、<code>thesis-tracker</code> 等 skill。</td>
+      </tr>
+      <tr>
+        <td>工具與數據層</td>
+        <td><code>tools/twstock_data.py</code>（經 FinMind 取台股行情、財務三表、月營收、股利）、<code>tools/financial_rigor.py</code>（Decimal 精確計算 PE／ROE 等指標）、WebSearch／WebFetch（新聞與網頁佐證）。</td>
+        <td>股票代號或查詢參數（由上一層決定要查什麼）。</td>
+        <td>結構化數據：行情與市值驗算、近 5 年財務、近 13 個月月營收年增率、殖利率、PER 一年區間等。</td>
+        <td>提供可驗證的原始數據，關鍵指標一律精算而非估算，且至少 2 個來源交叉驗證。</td>
+      </tr>
+      <tr>
+        <td>報告產出層</td>
+        <td>依各 skill 命名規範存檔為 Markdown 檔案至 <code>reports/andy1/</code> 對應資料夾；對話中依固定順序回覆（做了什麼→白話重點→明確結論→主要風險→報告連結）。</td>
+        <td>上游各層產出的分析結果與數據。</td>
+        <td>結構化報告檔案＋對話中 200–500 字白話摘要＋買入或持有的四檔明確結論（附價位區間／建議倉位／反轉條件）。</td>
+        <td>把研究收斂成「敢下判斷」的最終輸出；資料不足時明說「資料不足」，禁止模稜兩可的表述。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
