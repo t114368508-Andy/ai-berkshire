@@ -5,6 +5,20 @@
 基于 Claude Code 的价值投资研究 Skill 合集。四大师框架：巴菲特、芒格、段永平、李录。
 GitHub: t114368508-Andy/ai-berkshire（fork 自 xbtlin/ai-berkshire）
 
+## 新電腦 clone（2026-11-28 補）
+
+- 這個 repo 在**另一個 GitHub 帳號** `t114368508-Andy`，本機用 SSH 別名 `github-ntut` 連（remote：`git@github-ntut:t114368508-Andy/ai-berkshire.git`），不是 `hj110b13-Andy` 那個帳號的 https。
+- 新電腦先產生或複製該帳號的 SSH 金鑰（公鑰要加在 t114368508-Andy 的 GitHub → Settings → SSH keys），再在 `~/.ssh/config` 加：
+  ```
+  Host github-ntut
+      HostName github.com
+      User git
+      IdentityFile ~/.ssh/<該帳號的私鑰檔>
+      IdentitiesOnly yes
+  ```
+- 然後 `git clone git@github-ntut:t114368508-Andy/ai-berkshire.git`，主分支 `main`。
+- `tools/_scan_resume.py`、`tools/_tw_scan.json`、`tools/_tw_universe.json` 是本機掃描暫存（gitignore），新電腦不需要；`skills/` 要用時照下方說明複製到 `~/.claude/commands/`。
+
 ## 项目结构
 
 ```
