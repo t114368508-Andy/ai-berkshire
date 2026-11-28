@@ -229,3 +229,7 @@ git push origin main
 - PE/ROE等指标用 tools/financial_rigor.py 精确计算
 - 台股数据用 tools/twstock_data.py（FinMind）获取，并按 skills/financial-data.md 台股章节交叉验证
 - 报告写完后主动询问是否推送到GitHub
+
+## 新電腦接手
+
+- **新電腦接手**：Claude 的本機記憶不跨電腦（官方：auto memory 是 machine-local，https://code.claude.com/docs/en/memory）。2026-11-28 把這個專案的記憶匯出到 `docs/claude-memory.md`；新電腦上沒有對應記憶時，開工先讀它（內容與 CLAUDE.md 衝突時以 CLAUDE.md 為準）。
